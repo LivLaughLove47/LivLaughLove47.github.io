@@ -1,0 +1,103 @@
+---
+title: "Traffic Stop Analysis"
+author: "Olivia Rosenthal"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show Code"
+execute:
+  warning: false
+  message: false
+---
+
+What follows are the instructions you need in order to connect to the SQL server for Project 5. By following the instructions, you will learn how to store information locally (e.g., the SQL server connection information) so that you can post to GitHub without revealing your personal information. Please do not post the URL or user / password to your GitHub website repository.
+
+ 
+
+Step 0. Open the Positron session.
+
+ 
+
+Step 1. In the console type:
+
+ 
+
+file.edit("~/.Renviron")
+
+ 
+
+ 
+
+Step 2.
+
+ 
+
+Copy the following into the file that opens up (i.e., into .Renviron):
+
+ 
+
+TRAFFIC_USER = "student"
+
+TRAFFIC_HOST = "traffic.st47s.com"
+
+TRAFFIC_PWD = "Sagehen47"
+
+ 
+
+Step 3.
+
+ 
+
+Save the file! You'll know the file is saved if there is a black X on the file tab.  The file tab should look like: ".Renviron   X"  .  If there is a black dot, it isn't yet saved.  It is not saved if the file tab looks like: ".Renviron   • ".  You can save by clicking on the icon that looks like a floppy disk.  If you don't know what a floppy disk is, Google it!
+
+ 
+
+Step 4.
+
+ 
+
+Restart your R session (use the curly arrow down near the console).
+
+ 
+
+ 
+
+Step 5.
+
+ 
+
+When you are creating the .qmd file for your project, you'll need to set up the SQL connection. You've saved the information locally, so the R chunk which makes the connection will be something like below.  Note that the function `System.getenv()` finds the local values of the host, user, and password that you saved in .Renviron.
+
+ 
+
+```{r}
+
+con_traffic <- DBI::dbConnect(
+  RMariaDB::MariaDB(),
+  dbname = "traffic",
+  host = Sys.getenv("TRAFFIC_HOST"),
+  user = Sys.getenv("TRAFFIC_USER"),
+  password = Sys.getenv("TRAFFIC_PWD"),
+  ssl.ca = "/etc/ssl/cert.pem"
+)
+
+```
+
+ 
+
+Step 6.
+
+ 
+
+To do the SQL work, you need to use a SQL chunk with the `con_traffic` connection:
+
+ 
+
+```{sql}
+--| connection: con_traffic
+
+SELECT * 
+FROM ca_los_angeles_2020_04_01 
+LIMIT 0, 10;
+dbDisconnect(con_traffic, shutdown = TRUE)
+```

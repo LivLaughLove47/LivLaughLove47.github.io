@@ -82,5 +82,12 @@
     "title": "How Much Does Target Really Know About You?",
     "section": "References",
     "text": "References\nData Practices. (n.d.). Data values and principles. https://datapractices.org/manifesto/\nDuhigg, C. (2012, February 16). How companies learn your secrets. The New York Times Magazine. Read article\nHill, K. (2012, February 24). Target isn’t just predicting pregnancies: ‘Expect more’ savvy data-mining tricks. Forbes. Read article"
+  },
+  {
+    "objectID": "TrafficStop.html",
+    "href": "TrafficStop.html",
+    "title": "Traffic Stop Analysis",
+    "section": "",
+    "text": "What follows are the instructions you need in order to connect to the SQL server for Project 5. By following the instructions, you will learn how to store information locally (e.g., the SQL server connection information) so that you can post to GitHub without revealing your personal information. Please do not post the URL or user / password to your GitHub website repository.\nStep 0. Open the Positron session.\nStep 1. In the console type:\nfile.edit(“~/.Renviron”)\nStep 2.\nCopy the following into the file that opens up (i.e., into .Renviron):\nTRAFFIC_USER = “student”\nTRAFFIC_HOST = “traffic.st47s.com”\nTRAFFIC_PWD = “Sagehen47”\nStep 3.\nSave the file! You’ll know the file is saved if there is a black X on the file tab. The file tab should look like: “.Renviron X” . If there is a black dot, it isn’t yet saved. It is not saved if the file tab looks like: “.Renviron •”. You can save by clicking on the icon that looks like a floppy disk. If you don’t know what a floppy disk is, Google it!\nStep 4.\nRestart your R session (use the curly arrow down near the console).\nStep 5.\nWhen you are creating the .qmd file for your project, you’ll need to set up the SQL connection. You’ve saved the information locally, so the R chunk which makes the connection will be something like below. Note that the function System.getenv() finds the local values of the host, user, and password that you saved in .Renviron.\n\n\nShow Code\ncon_traffic &lt;- DBI::dbConnect(\n  RMariaDB::MariaDB(),\n  dbname = \"traffic\",\n  host = Sys.getenv(\"TRAFFIC_HOST\"),\n  user = Sys.getenv(\"TRAFFIC_USER\"),\n  password = Sys.getenv(\"TRAFFIC_PWD\"),\n  ssl.ca = \"/etc/ssl/cert.pem\"\n)\n\n\nStep 6.\nTo do the SQL work, you need to use a SQL chunk with the con_traffic connection:\n\nSHOW TABLES;"
   }
 ]
