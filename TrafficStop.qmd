@@ -5,99 +5,429 @@ format:
   html:
     code-fold: true
     code-summary: "Show Code"
+    toc: true
+    page-layout: full
 execute:
   warning: false
   message: false
 ---
 
-What follows are the instructions you need in order to connect to the SQL server for Project 5. By following the instructions, you will learn how to store information locally (e.g., the SQL server connection information) so that you can post to GitHub without revealing your personal information. Please do not post the URL or user / password to your GitHub website repository.
+## Introduction
 
- 
-
-Step 0. Open the Positron session.
-
- 
-
-Step 1. In the console type:
-
- 
-
-file.edit("~/.Renviron")
-
- 
-
- 
-
-Step 2.
-
- 
-
-Copy the following into the file that opens up (i.e., into .Renviron):
-
- 
-
-TRAFFIC_USER = "student"
-
-TRAFFIC_HOST = "traffic.st47s.com"
-
-TRAFFIC_PWD = "Sagehen47"
-
- 
-
-Step 3.
-
- 
-
-Save the file! You'll know the file is saved if there is a black X on the file tab.  The file tab should look like: ".Renviron   X"  .  If there is a black dot, it isn't yet saved.  It is not saved if the file tab looks like: ".Renviron   • ".  You can save by clicking on the icon that looks like a floppy disk.  If you don't know what a floppy disk is, Google it!
-
- 
-
-Step 4.
-
- 
-
-Restart your R session (use the curly arrow down near the console).
-
- 
-
- 
-
-Step 5.
-
- 
-
-When you are creating the .qmd file for your project, you'll need to set up the SQL connection. You've saved the information locally, so the R chunk which makes the connection will be something like below.  Note that the function `System.getenv()` finds the local values of the host, user, and password that you saved in .Renviron.
-
- 
+My goal is to look at traffic stop data from Vermont, Florida, and Illinois to see if there are differences in citation rates based on sex and race. I will use statewide data from the Stanford Open Policing Project (Pierson et al., 2020). For each demographic group, I will calculate the proportion of recorded stops that resulted in a citation, excluding stops where the demographic information or citation outcome is missing. I am interested in seeing whether these patterns are similar across the three states.
 
 ```{r}
+#| cache: false
+library(DBI)
+library(tidyverse)
+library(patchwork)
+library(scales)
+
+Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
 
 con_traffic <- DBI::dbConnect(
   RMariaDB::MariaDB(),
   dbname = "traffic",
   host = Sys.getenv("TRAFFIC_HOST"),
   user = Sys.getenv("TRAFFIC_USER"),
-  password = Sys.getenv("TRAFFIC_PWD"),
-  ssl.ca = "/etc/ssl/cert.pem"
+  password = Sys.getenv("TRAFFIC_PWD")
 )
-
 ```
 
- 
+## How I calculated citation rates
 
-Step 6.
+I used SQL to count the number of stops and citations for each sex and race category. I divided the number of stops resulting in a citation by the number of stops with a known citation outcome within that group. In the first three sets of graphs, each bar represents 100% of the included stops: hot pink represents the proportion that resulted in a citation, and light pink represents the proportion that did not. This allows me to compare groups even when they have very different numbers of stops.
 
- 
+The analysis uses all eligible records in the three database tables from the April 2020 data release, not just stops made on April 1, 2020. The recorded race and sex categories are the categories provided by the source data.
 
-To do the SQL work, you need to use a SQL chunk with the `con_traffic` connection:
+## Vermont
 
- 
 
 ```{sql}
 --| connection: con_traffic
-
-SELECT * 
-FROM ca_los_angeles_2020_04_01 
-LIMIT 0, 10;
-dbDisconnect(con_traffic, shutdown = TRUE)
+--| output.var: vt_sex
+SELECT subject_sex,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM vt_statewide_2020_04_01
+WHERE subject_sex IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_sex
+ORDER BY citation_rate DESC, subject_sex;
 ```
+
+```{sql}
+--| connection: con_traffic
+--| output.var: vt_race
+SELECT subject_race,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM vt_statewide_2020_04_01
+WHERE subject_race IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_race
+ORDER BY citation_rate DESC, subject_race;
+```
+
+```{r}
+#| label: fig-vt
+#| fig-width: 12
+#| fig-height: 6
+#| out-width: "100%"
+#| fig-cap: "Proportion of recorded stops resulting in a citation by sex and race in Vermont."
+
+vt_sex_plot <- ggplot(vt_sex, aes(x = subject_sex)) +
+  geom_col(aes(y = 1, fill = "No Citation")) +
+  geom_col(aes(y = citation_rate, fill = "Citation")) +
+  geom_text(aes(y = citation_rate,
+                label = percent(citation_rate, accuracy = 0.1)),
+            vjust = -0.4, size = 3.5) +
+  scale_fill_manual(values = c("No Citation" = "lightpink",
+                               "Citation" = "hotpink"),
+                    breaks = c("Citation", "No Citation")) +
+  scale_y_continuous(labels = label_percent(),
+                     limits = c(0, 1),
+                     breaks = seq(0, 1, 0.25),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Citations by Sex",
+       x = "Sex",
+       y = "Proportion of Stops",
+       fill = "") +
+  theme_minimal()
+
+vt_race_plot <- ggplot(vt_race, aes(x = reorder(subject_race, -citation_rate))) +
+  geom_col(aes(y = 1, fill = "No Citation")) +
+  geom_col(aes(y = citation_rate, fill = "Citation")) +
+  geom_text(aes(y = citation_rate,
+                label = percent(citation_rate, accuracy = 0.1)),
+            vjust = -0.4, size = 3.5) +
+  scale_fill_manual(values = c("No Citation" = "lightpink",
+                               "Citation" = "hotpink"),
+                    breaks = c("Citation", "No Citation")) +
+  scale_y_continuous(labels = label_percent(),
+                     limits = c(0, 1),
+                     breaks = seq(0, 1, 0.25),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Citations by Race",
+       x = "Race",
+       y = "Proportion of Stops",
+       fill = "") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+
+(vt_sex_plot + vt_race_plot +
+  plot_layout(widths = c(1, 2), guides = "collect")) &
+  theme(legend.position = "bottom")
+```
+
+In Vermont, the highest observed citation rate among the recorded sex categories was `r percent(vt_sex$citation_rate[1], accuracy = 0.1)` for the `r vt_sex$subject_sex[1]` group. Among the recorded race categories, the highest observed citation rate was `r percent(vt_race$citation_rate[1], accuracy = 0.1)` for the `r vt_race$subject_race[1]` group, based on `r comma(as.numeric(vt_race$num_stops[1]))` included stops. The bars show the proportion of stops resulting in a citation, not the proportion of people in each demographic group who were stopped.
+
+## Florida
+
+
+```{sql}
+--| connection: con_traffic
+--| output.var: fl_sex
+SELECT subject_sex,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM fl_statewide_2020_04_01
+WHERE subject_sex IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_sex
+ORDER BY citation_rate DESC, subject_sex;
+```
+
+```{sql}
+--| connection: con_traffic
+--| output.var: fl_race
+SELECT subject_race,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM fl_statewide_2020_04_01
+WHERE subject_race IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_race
+ORDER BY citation_rate DESC, subject_race;
+```
+
+```{r}
+#| label: fig-fl
+#| fig-width: 12
+#| fig-height: 6
+#| out-width: "100%"
+#| fig-cap: "Proportion of recorded stops resulting in a citation by sex and race in Florida."
+
+fl_sex_plot <- ggplot(fl_sex, aes(x = subject_sex)) +
+  geom_col(aes(y = 1, fill = "No Citation")) +
+  geom_col(aes(y = citation_rate, fill = "Citation")) +
+  geom_text(aes(y = citation_rate,
+                label = percent(citation_rate, accuracy = 0.1)),
+            vjust = -0.4, size = 3.5) +
+  scale_fill_manual(values = c("No Citation" = "lightpink",
+                               "Citation" = "hotpink"),
+                    breaks = c("Citation", "No Citation")) +
+  scale_y_continuous(labels = label_percent(),
+                     limits = c(0, 1),
+                     breaks = seq(0, 1, 0.25),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Citations by Sex",
+       x = "Sex",
+       y = "Proportion of Stops",
+       fill = "") +
+  theme_minimal()
+
+fl_race_plot <- ggplot(fl_race, aes(x = reorder(subject_race, -citation_rate))) +
+  geom_col(aes(y = 1, fill = "No Citation")) +
+  geom_col(aes(y = citation_rate, fill = "Citation")) +
+  geom_text(aes(y = citation_rate,
+                label = percent(citation_rate, accuracy = 0.1)),
+            vjust = -0.4, size = 3.5) +
+  scale_fill_manual(values = c("No Citation" = "lightpink",
+                               "Citation" = "hotpink"),
+                    breaks = c("Citation", "No Citation")) +
+  scale_y_continuous(labels = label_percent(),
+                     limits = c(0, 1),
+                     breaks = seq(0, 1, 0.25),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Citations by Race",
+       x = "Race",
+       y = "Proportion of Stops",
+       fill = "") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+
+(fl_sex_plot + fl_race_plot +
+  plot_layout(widths = c(1, 2), guides = "collect")) &
+  theme(legend.position = "bottom")
+```
+
+In Florida, the highest observed citation rate among the recorded sex categories was `r percent(fl_sex$citation_rate[1], accuracy = 0.1)` for the `r fl_sex$subject_sex[1]` group. Among the recorded race categories, the highest observed citation rate was `r percent(fl_race$citation_rate[1], accuracy = 0.1)` for the `r fl_race$subject_race[1]` group, based on `r comma(as.numeric(fl_race$num_stops[1]))` included stops. The bars show the proportion of stops resulting in a citation, not the proportion of people in each demographic group who were stopped.
+
+## Illinois
+
+
+```{sql}
+--| connection: con_traffic
+--| output.var: il_sex
+SELECT subject_sex,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM il_statewide_2020_04_01
+WHERE subject_sex IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_sex
+ORDER BY citation_rate DESC, subject_sex;
+```
+
+```{sql}
+--| connection: con_traffic
+--| output.var: il_race
+SELECT subject_race,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM il_statewide_2020_04_01
+WHERE subject_race IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_race
+ORDER BY citation_rate DESC, subject_race;
+```
+
+```{r}
+#| label: fig-il
+#| fig-width: 12
+#| fig-height: 6
+#| out-width: "100%"
+#| fig-cap: "Proportion of recorded stops resulting in a citation by sex and race in Illinois."
+
+il_sex_plot <- ggplot(il_sex, aes(x = subject_sex)) +
+  geom_col(aes(y = 1, fill = "No Citation")) +
+  geom_col(aes(y = citation_rate, fill = "Citation")) +
+  geom_text(aes(y = citation_rate,
+                label = percent(citation_rate, accuracy = 0.1)),
+            vjust = -0.4, size = 3.5) +
+  scale_fill_manual(values = c("No Citation" = "lightpink",
+                               "Citation" = "hotpink"),
+                    breaks = c("Citation", "No Citation")) +
+  scale_y_continuous(labels = label_percent(),
+                     limits = c(0, 1),
+                     breaks = seq(0, 1, 0.25),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Citations by Sex",
+       x = "Sex",
+       y = "Proportion of Stops",
+       fill = "") +
+  theme_minimal()
+
+il_race_plot <- ggplot(il_race, aes(x = reorder(subject_race, -citation_rate))) +
+  geom_col(aes(y = 1, fill = "No Citation")) +
+  geom_col(aes(y = citation_rate, fill = "Citation")) +
+  geom_text(aes(y = citation_rate,
+                label = percent(citation_rate, accuracy = 0.1)),
+            vjust = -0.4, size = 3.5) +
+  scale_fill_manual(values = c("No Citation" = "lightpink",
+                               "Citation" = "hotpink"),
+                    breaks = c("Citation", "No Citation")) +
+  scale_y_continuous(labels = label_percent(),
+                     limits = c(0, 1),
+                     breaks = seq(0, 1, 0.25),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Citations by Race",
+       x = "Race",
+       y = "Proportion of Stops",
+       fill = "") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+
+(il_sex_plot + il_race_plot +
+  plot_layout(widths = c(1, 2), guides = "collect")) &
+  theme(legend.position = "bottom")
+```
+
+In Illinois, the highest observed citation rate among the recorded sex categories was `r percent(il_sex$citation_rate[1], accuracy = 0.1)` for the `r il_sex$subject_sex[1]` group. Among the recorded race categories, the highest observed citation rate was `r percent(il_race$citation_rate[1], accuracy = 0.1)` for the `r il_race$subject_race[1]` group, based on `r comma(as.numeric(il_race$num_stops[1]))` included stops. The bars show the proportion of stops resulting in a citation, not the proportion of people in each demographic group who were stopped.
+
+## Comparing All Three States
+
+Now that I have looked at each state individually, I want to compare citation rates across Vermont, Florida, and Illinois. I used `UNION ALL` to combine the results from the three states into one table for sex and one table for race. I chose to compare proportions rather than total counts because the states have different numbers of recorded stops.
+
+```{sql}
+--| connection: con_traffic
+--| output.var: all_sex
+SELECT 'Vermont' AS state, subject_sex,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM vt_statewide_2020_04_01
+WHERE subject_sex IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_sex
+
+UNION ALL
+
+SELECT 'Florida' AS state, subject_sex,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM fl_statewide_2020_04_01
+WHERE subject_sex IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_sex
+
+UNION ALL
+
+SELECT 'Illinois' AS state, subject_sex,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM il_statewide_2020_04_01
+WHERE subject_sex IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_sex
+ORDER BY citation_rate DESC, state, subject_sex;
+```
+
+```{sql}
+--| connection: con_traffic
+--| output.var: all_race
+SELECT 'Vermont' AS state, subject_race,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM vt_statewide_2020_04_01
+WHERE subject_race IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_race
+
+UNION ALL
+
+SELECT 'Florida' AS state, subject_race,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM fl_statewide_2020_04_01
+WHERE subject_race IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_race
+
+UNION ALL
+
+SELECT 'Illinois' AS state, subject_race,
+       COUNT(*) AS num_stops,
+       SUM(citation_issued = TRUE) AS num_citations,
+       SUM(citation_issued = TRUE)/COUNT(*) AS citation_rate
+FROM il_statewide_2020_04_01
+WHERE subject_race IS NOT NULL
+  AND citation_issued IS NOT NULL
+GROUP BY subject_race
+ORDER BY citation_rate DESC, state, subject_race;
+```
+
+```{r}
+#| label: fig-comparison
+#| fig-width: 13
+#| fig-height: 6
+#| out-width: "100%"
+#| fig-cap: "Citation rates by sex and race across Vermont, Florida, and Illinois."
+
+all_sex_plot <- ggplot(all_sex,
+       aes(x = subject_sex, y = citation_rate, fill = state)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c("Vermont" = "hotpink",
+                               "Florida" = "steelblue",
+                               "Illinois" = "darkorchid"),
+                    breaks = c("Vermont", "Florida", "Illinois")) +
+  scale_y_continuous(labels = label_percent(),
+                     limits = c(0, 1),
+                     breaks = seq(0, 1, 0.25),
+                     expand = expansion(mult = c(0, 0.02))) +
+  labs(title = "Citation Rates by Sex",
+       x = "Sex",
+       y = "Proportion of Stops",
+       fill = "State") +
+  theme_minimal()
+
+all_race_plot <- ggplot(all_race,
+       aes(x = subject_race, y = citation_rate, fill = state)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c("Vermont" = "hotpink",
+                               "Florida" = "steelblue",
+                               "Illinois" = "darkorchid"),
+                    breaks = c("Vermont", "Florida", "Illinois")) +
+  scale_y_continuous(labels = label_percent(),
+                     limits = c(0, 1),
+                     breaks = seq(0, 1, 0.25),
+                     expand = expansion(mult = c(0, 0.02))) +
+  labs(title = "Citation Rates by Race",
+       x = "Race",
+       y = "Proportion of Stops",
+       fill = "State") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+
+(all_sex_plot + all_race_plot +
+  plot_layout(widths = c(1, 2), guides = "collect")) &
+  theme(legend.position = "bottom")
+```
+
+The first graph compares the citation rates for each recorded sex category across the three states. The highest observed state-and-sex citation rate was `r percent(all_sex$citation_rate[1], accuracy = 0.1)` for the `r all_sex$subject_sex[1]` group in `r all_sex$state[1]`. In the race comparison, the highest observed state-and-race citation rate was `r percent(all_race$citation_rate[1], accuracy = 0.1)` for the `r all_race$subject_race[1]` group in `r all_race$state[1]`. Comparing the differently colored bars within each category helps show whether citation rates are similar or different across states; categories with very few stops should be interpreted cautiously.
+
+```{r}
+#| cache: false
+DBI::dbDisconnect(con_traffic)
+```
+
+## Conclusion
+
+For this project, I used SQL to calculate and compare citation rates based on sex and race across three states. Looking at proportions instead of raw counts allowed me to compare the outcomes of traffic stops even when the groups and states had different numbers of recorded stops. The observed citation rates for state-and-sex groups ranged from `r percent(tail(all_sex$citation_rate, 1), accuracy = 0.1)` to `r percent(all_sex$citation_rate[1], accuracy = 0.1)`, and the state-and-race rates ranged from `r percent(tail(all_race$citation_rate, 1), accuracy = 0.1)` to `r percent(all_race$citation_rate[1], accuracy = 0.1)`. These differences alone cannot establish discrimination because I did not account for factors such as the reason for the stop, differences in reporting practices, or the time periods covered by each state's data.
+
+## References
+
+The data used in this project come from the [Stanford Open Policing Project](https://openpolicing.stanford.edu/data/). I used the statewide traffic stop datasets from Vermont, Florida, and Illinois.
+
+Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson, D., Shoemaker, A., Ramachandran, V., Barghouty, P., Phillips, C., Shroff, R., & Goel, S. (2020). A large-scale analysis of racial disparities in police stops across the United States. *Nature Human Behaviour, 4*, 736–745. <https://doi.org/10.1038/s41562-020-0858-1>

@@ -18,6 +18,8 @@ website:
             href: candy.qmd
           - text: "Target Ethics"
             href: DataEthics.qmd
+          - text: "Traffic Stop Analysis"
+            href: TrafficStop.qmd
 
 
     
