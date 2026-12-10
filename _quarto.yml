@@ -1,6 +1,13 @@
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+
 project:
   type: website
   output-dir: docs
+  resources:
+    - background.jpg
 
 website:
   title: "Liv Rosenthal's Website!"

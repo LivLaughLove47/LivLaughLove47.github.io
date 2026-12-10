@@ -1,7 +1,10 @@
 ---
 title: "Pixar Movies - Tidy Tuesday 1"
 author: "Olivia Rosenthal"
-format: html
+format:
+  html:
+    code-fold: true
+    code-summary: "Show Code"
 execute: 
   warning: false
   message: false

@@ -11,7 +11,7 @@
     "href": "index.html",
     "title": "Liv Rosenthal’s Website",
     "section": "",
-    "text": "Hello! I am Olivia (Liv) Rosenthal and I am taking Foundations of Data Science at Pomona College. I love going on runs, crafting, summer camp and the beach. I want to be a teacher for either elementary or middle school. I love math and find it incredibly challenging. A fun fact about me is that I played a tap dancing rat in Shrek the Musical in 6th grade. I don’t like cilantro, the act of being non-chalant and party poopers.\nView My GitHub Repository"
+    "text": "Hello! I am Olivia (Liv) Rosenthal and I am taking Foundations of Data Science at Pomona College. I love going on runs, crafting, summer camp and the beach. I want to be a teacher for either elementary or middle school. I love math and find it incredibly challenging. A fun fact about me is that I played a tap dancing rat in Shrek the Musical in 6th grade. I don’t like cilantro and party poopers.\nView My GitHub Repository"
   },
   {
     "objectID": "candy.html",
@@ -25,14 +25,14 @@
     "href": "TidyTuesday2.html",
     "title": "Taylor Swift - Tidy Tuesday 2",
     "section": "",
-    "text": "The world has grown up along side Taylor Swift, and with that, her music has changed. Here is a visualization of her songs relationship to loudness and danceability. Each point represents a song and each color represents one of her albums. This data set was made in 2023 so it includes her songs and albums up to that date.\n\nggplot(Taylor_Swift, aes(x = loudness, y = danceability, color = album_name))+\n  geom_point()+\n  scale_color_taylor_d() +\n  labs(x = \"Loudness\", y=\"Danceability\", title = \"Taylor Swift Danceability\", color = \"Album\")"
+    "text": "The world has grown up along side Taylor Swift, and with that, her music has changed. Here is a visualization of her songs relationship to loudness and danceability. Each point represents a song and each color represents one of her albums. This data set was made in 2023 so it includes her songs and albums up to that date.\n\n\nShow Code\nggplot(Taylor_Swift, aes(x = loudness, y = danceability, color = album_name))+\n  geom_point()+\n  scale_color_taylor_d() +\n  labs(x = \"Loudness\", y=\"Danceability\", title = \"Taylor Swift Danceability\", color = \"Album\")"
   },
   {
     "objectID": "TidyTuesday2.html#intro",
     "href": "TidyTuesday2.html#intro",
     "title": "Taylor Swift - Tidy Tuesday 2",
     "section": "",
-    "text": "The world has grown up along side Taylor Swift, and with that, her music has changed. Here is a visualization of her songs relationship to loudness and danceability. Each point represents a song and each color represents one of her albums. This data set was made in 2023 so it includes her songs and albums up to that date.\n\nggplot(Taylor_Swift, aes(x = loudness, y = danceability, color = album_name))+\n  geom_point()+\n  scale_color_taylor_d() +\n  labs(x = \"Loudness\", y=\"Danceability\", title = \"Taylor Swift Danceability\", color = \"Album\")"
+    "text": "The world has grown up along side Taylor Swift, and with that, her music has changed. Here is a visualization of her songs relationship to loudness and danceability. Each point represents a song and each color represents one of her albums. This data set was made in 2023 so it includes her songs and albums up to that date.\n\n\nShow Code\nggplot(Taylor_Swift, aes(x = loudness, y = danceability, color = album_name))+\n  geom_point()+\n  scale_color_taylor_d() +\n  labs(x = \"Loudness\", y=\"Danceability\", title = \"Taylor Swift Danceability\", color = \"Album\")"
   },
   {
     "objectID": "TidyTuesday2.html#data-source",
