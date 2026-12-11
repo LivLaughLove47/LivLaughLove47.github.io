@@ -1,8 +1,6 @@
-/* css styles */
-body {
-  background-image: url("background.jpg");
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-attachment: fixed;
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap');
+
+body, h1, h2, h3, h4, h5, h6, p,
+.navbar-title, .nav-link, .dropdown-item, .btn {
+  font-family: 'Fraunces', serif;
 }

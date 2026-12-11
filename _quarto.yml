@@ -2,7 +2,7 @@ format:
   html:
     theme: cosmo
     css: styles.css
-
+    mainfont: "Fraunces"
 project:
   type: website
   output-dir: docs
@@ -10,7 +10,7 @@ project:
     - background.jpg
 
 website:
-  title: "Liv Rosenthal's Website!"
+  title: "LIV ROSENTHAL'S WEBSITE!"
   navbar:
     right: 
       - text: "Data Viz"

@@ -9,7 +9,7 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Liv Rosenthal’s Website",
+    "title": "LIV ROSENTHAL’S WEBSITE!",
     "section": "",
     "text": "Hello! I am Olivia (Liv) Rosenthal and I am taking Foundations of Data Science at Pomona College. I love going on runs, crafting, summer camp and the beach. I want to be a teacher for either elementary or middle school. I love math and find it incredibly challenging. A fun fact about me is that I played a tap dancing rat in Shrek the Musical in 6th grade. I don’t like cilantro and party poopers.\nView My GitHub Repository"
   },
@@ -46,14 +46,14 @@
     "href": "TidyTuesday.html",
     "title": "Pixar Movies - Tidy Tuesday 1",
     "section": "",
-    "text": "Everyone loves a good Pixar movie. You go as a kid, you go as a parent, you go as a college student who misses the innocence and nostalgia that Pixar movies inspire. But why does it feel like every movie is so darn long these days? Let’s explore that through a plot.\n\npixar_data &lt;- pixar_films |&gt;\n  left_join(public_response, by = \"film\")\n\n\nggplot(pixar_data, aes(x = release_date, y = run_time))+\n  geom_point()+\n  labs(x = \"Release Date\", y=\"Run Time min\", title = \"Pixar Films Release Date and Run Times\")\n\n\n\n\n\n\n\n\n\n\nData for this visualization was accessed through the TidyTuesday Pixar Films dataset.\nOriginal data:\nLeung, Eric. pixarfilms: An R Data Package to Explore Pixar Films, the People, and Reception Data. Data provided mostly in part by Wikipedia."
+    "text": "Everyone loves a good Pixar movie. You go as a kid, you go as a parent, you go as a college student who misses the innocence and nostalgia that Pixar movies inspire. But why does it feel like every movie is so darn long these days? Let’s explore that through a plot.\n\n\nShow Code\npixar_data &lt;- pixar_films |&gt;\n  left_join(public_response, by = \"film\")\n\n\n\n\nShow Code\nggplot(pixar_data, aes(x = release_date, y = run_time))+\n  geom_point()+\n  labs(x = \"Release Date\", y=\"Run Time min\", title = \"Pixar Films Release Date and Run Times\")\n\n\n\n\n\n\n\n\n\n\n\nData for this visualization was accessed through the TidyTuesday Pixar Films dataset.\nOriginal data:\nLeung, Eric. pixarfilms: An R Data Package to Explore Pixar Films, the People, and Reception Data. Data provided mostly in part by Wikipedia."
   },
   {
     "objectID": "TidyTuesday.html#intro",
     "href": "TidyTuesday.html#intro",
     "title": "Pixar Movies - Tidy Tuesday 1",
     "section": "",
-    "text": "Everyone loves a good Pixar movie. You go as a kid, you go as a parent, you go as a college student who misses the innocence and nostalgia that Pixar movies inspire. But why does it feel like every movie is so darn long these days? Let’s explore that through a plot.\n\npixar_data &lt;- pixar_films |&gt;\n  left_join(public_response, by = \"film\")\n\n\nggplot(pixar_data, aes(x = release_date, y = run_time))+\n  geom_point()+\n  labs(x = \"Release Date\", y=\"Run Time min\", title = \"Pixar Films Release Date and Run Times\")\n\n\n\n\n\n\n\n\n\n\nData for this visualization was accessed through the TidyTuesday Pixar Films dataset.\nOriginal data:\nLeung, Eric. pixarfilms: An R Data Package to Explore Pixar Films, the People, and Reception Data. Data provided mostly in part by Wikipedia."
+    "text": "Everyone loves a good Pixar movie. You go as a kid, you go as a parent, you go as a college student who misses the innocence and nostalgia that Pixar movies inspire. But why does it feel like every movie is so darn long these days? Let’s explore that through a plot.\n\n\nShow Code\npixar_data &lt;- pixar_films |&gt;\n  left_join(public_response, by = \"film\")\n\n\n\n\nShow Code\nggplot(pixar_data, aes(x = release_date, y = run_time))+\n  geom_point()+\n  labs(x = \"Release Date\", y=\"Run Time min\", title = \"Pixar Films Release Date and Run Times\")\n\n\n\n\n\n\n\n\n\n\n\nData for this visualization was accessed through the TidyTuesday Pixar Films dataset.\nOriginal data:\nLeung, Eric. pixarfilms: An R Data Package to Explore Pixar Films, the People, and Reception Data. Data provided mostly in part by Wikipedia."
   },
   {
     "objectID": "DataEthics.html",
