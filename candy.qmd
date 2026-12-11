@@ -10,9 +10,24 @@ execute:
   message: false
 ---
 
+
+<style>
+body {
+  background-color: #FFF9EE !important;
+  background-image: none !important;
+}
+.navbar {
+  background-color: #FFB6C1 !important;
+}
+</style>
 ```{r}
 #| echo: false
 library(tidyverse)
+library(showtext)
+library(showtext)
+
+font_add_google("Fraunces", "fraunces")
+showtext_auto()
 ```
 
 ### Chocolate Candy Performance
@@ -23,6 +38,8 @@ The win percentage represents how often a candy was chosen when participants wer
 
 My null hypothesis is that chocolate content and win percentage are not associated. My alternative hypothesis is that chocolate candies have a higher average win percentage than non-chocolate candies. I will use a permutation test to simulate the null hypothesis and see whether the observed difference is unusual.
 
+
+**Chocolate or Non-chocolate and Win Percentages**
 ```{r}
 candy <- read_csv(
   "https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv"
@@ -41,19 +58,20 @@ First, I made a boxplot to compare the win percentages of chocolate and non-choc
 ```{r}
 candy |>
   ggplot(aes(x = chocolate, y = winpercent)) +
-  geom_boxplot(fill = "#2A0081", alpha = 0.7) +
+  geom_boxplot(fill = "#084F8C", alpha = 0.7) +
   labs(
     title = "Chocolate Candy Performance",
     x = "Contains Chocolate",
     y = "Win Percentage"
   ) +
-  theme_minimal(base_family = "Helvetica Neue") +
+  theme_minimal() +
+  theme( text = element_text(family = "fraunces")) +
   theme(
-    text = element_text(size = 14, color = "#2A0081")
+    text = element_text(size = 14, color = "#084F8C")
   )
 ```
 
-### Difference in Mean Win Percentage
+### Difference in Chocolate vs. Non-chocolate Win Percentages
 
 Next, I calculated the mean win percentage for chocolate and non-chocolate candies. Chocolate candies had an average win percentage of approximately 60.9%, while non-chocolate candies had an average of approximately 42.1%. This gives an observed difference of about 18.8 percentage points. I want to see whether this difference could reasonably occur if chocolate content and win percentage were unrelated.
 
@@ -61,7 +79,11 @@ Next, I calculated the mean win percentage for chocolate and non-chocolate candi
 candy |>
   group_by(chocolate) |>
   summarize(mean_win = mean(winpercent))
+```
 
+
+**Observed difference in mean win percentages**
+```{r}
 observed_diff <- candy |>
   summarize(
     diff = mean(winpercent[chocolate == "Yes"]) -
@@ -97,6 +119,7 @@ shuffle_test <- function() {
 
 I then used `map_dbl()` to run my function 5,000 times. I chose `map_dbl()` because my function returns one numerical value each time, which is the difference in means from one shuffle. I stored the results in a tibble so I could visualize the distribution of simulated differences.
 
+**Sample of Simulated Differences**
 ```{r}
 set.seed(123)
 
@@ -116,12 +139,12 @@ simulations |>
   ggplot(aes(x = diff)) +
   geom_histogram(
     bins = 30,
-    fill = "#2A0081",
+    fill = "#084F8C",
     color = "white"
   ) +
   geom_vline(
     xintercept = observed_diff,
-    color = "#BA1780",
+    color = "#F266C1",
     linewidth = 1
   ) +
   labs(
@@ -131,16 +154,19 @@ simulations |>
     y = "Number of Simulations",
     caption = "Pink line represents the observed difference"
   ) +
-  theme_minimal(base_family = "Helvetica Neue") +
+  theme_minimal() +
+  theme(text = element_text(family = "fraunces"))+ 
   theme(
-    text = element_text(size = 14, color = "#2A0081")
-  )
+    text = element_text(size = 14, color = "#084F8C"))
+
 ```
 
 ### P-Value and Results
 
 To calculate the p-value, I found the proportion of simulated differences that were greater than or equal to the observed difference. Because my alternative hypothesis is that chocolate candies perform better, I used a right-tailed test. None of my 5,000 simulations produced a difference as large as the observed difference, giving me a simulated p-value of zero. This does not mean the true p-value is exactly zero, but it suggests that the observed difference is extremely unlikely under the null hypothesis.
 
+
+**p-value Result**
 ```{r}
 p_value <- simulations |>
   summarize(p = mean(diff >= observed_diff)) |>
