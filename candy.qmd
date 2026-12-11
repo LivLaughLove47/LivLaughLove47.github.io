@@ -17,7 +17,9 @@ library(tidyverse)
 
 ### Chocolate Candy Performance
 
-For this project, I wanted to look at whether chocolate candies perform better than candies without chocolate. I personally think the best candies contain chocolate and peanuts, so I was interested in seeing whether chocolate was associated with candy popularity. I used the FiveThirtyEight candy dataset, where each row represents a candy and the columns describe its different attributes. The win percentage represents how often a candy was chosen when participants were presented with two candy options.
+For this project, I wanted to look at whether chocolate candies perform better than candies without chocolate. I personally think the best candies contain chocolate and peanuts, so I was interested in seeing whether chocolate was associated with candy popularity. I used the FiveThirtyEight candy dataset, where each row represents a candy and the columns describe its different attributes. The study was conducted by showing the participant a series of two images of fun-sized candy bars and having them select which one they prefer. There were multiple variations of the survey given and the data was recorded as the win percentage, the percentage of times a candy was chosen when presented with two options.
+
+The win percentage represents how often a candy was chosen when participants were presented with two candy options.
 
 My null hypothesis is that chocolate content and win percentage are not associated. My alternative hypothesis is that chocolate candies have a higher average win percentage than non-chocolate candies. I will use a permutation test to simulate the null hypothesis and see whether the observed difference is unusual.
 

@@ -8,7 +8,7 @@
 
 <meta name="author" content="Olivia Rosenthal">
 
-<title>Candy Data Analysis – Liv Rosenthal’s Website!</title>
+<title>Candy Data Analysis – Liv Rosenthal’s Website</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-d31a0c91b01e363be7b7a36e602e2c70.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-40c02e6a04ba856bc70ac42e6c6f6bf8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -123,7 +123,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">Liv Rosenthal’s Website!</span>
+    <span class="navbar-title">Liv Rosenthal’s Website</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -205,7 +205,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="chocolate-candy-performance" class="level3">
 <h3 class="anchored" data-anchor-id="chocolate-candy-performance">Chocolate Candy Performance</h3>
-<p>For this project, I wanted to look at whether chocolate candies perform better than candies without chocolate. I personally think the best candies contain chocolate and peanuts, so I was interested in seeing whether chocolate was associated with candy popularity. I used the FiveThirtyEight candy dataset, where each row represents a candy and the columns describe its different attributes. The win percentage represents how often a candy was chosen when participants were presented with two candy options.</p>
+<p>For this project, I wanted to look at whether chocolate candies perform better than candies without chocolate. I personally think the best candies contain chocolate and peanuts, so I was interested in seeing whether chocolate was associated with candy popularity. I used the FiveThirtyEight candy dataset, where each row represents a candy and the columns describe its different attributes. The study was conducted by showing the participant a series of two images of fun-sized candy bars and having them select which one they prefer. There were multiple variations of the survey given and the data was recorded as the win percentage, the percentage of times a candy was chosen when presented with two options.</p>
+<p>The win percentage represents how often a candy was chosen when participants were presented with two candy options.</p>
 <p>My null hypothesis is that chocolate content and win percentage are not associated. My alternative hypothesis is that chocolate candies have a higher average win percentage than non-chocolate candies. I will use a permutation test to simulate the null hypothesis and see whether the observed difference is unusual.</p>
 <div class="cell">
 <details class="code-fold">
