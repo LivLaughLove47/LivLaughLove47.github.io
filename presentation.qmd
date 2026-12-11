@@ -175,3 +175,12 @@ ggplot(simulations, aes(x = diff)) +
 The pink line represents the observed difference.
 
 ## P-Value
+
+**p-value Result**
+```{r}
+p_value <- simulations |>
+  summarize(p = mean(diff >= observed_diff)) |>
+  pull(p)
+
+p_value
+```
