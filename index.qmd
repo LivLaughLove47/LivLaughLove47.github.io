@@ -1,5 +1,5 @@
 ---
-title: "LIV ROSENTHAL'S WEBSITE!"
+title: "Liv Rosenthal's Website!"
 image: "Olivia.jpeg"
 about:
   template: jolla
@@ -16,7 +16,7 @@ toc: false
 <style>
   
 body {
-  background-image: url("background.jpg") !important;
+  background-image: url("background.png") !important;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -32,16 +32,6 @@ body {
   color: #104580;
   font-size: 18px;
 }
-h3 {
-  color: #084F8C;
-  font-weight: bold;
-  font-family: 'Fraunces', serif;
-}
-h2 {
-  color: #084F8C;
-  font-weight: bold;
-  font-family: 'Fraunces', serif;
-}
 
 h1 {
   color: #084F8C;
@@ -56,7 +46,7 @@ h1 {
 .btn-secondary {
   background-color: #FFB6C1;
   color: #084F8C;
-  border: 1px solid #084F8C;
+  border: 3px solid #084F8C;
   border-radius: 20px;
 }
 .navbar {

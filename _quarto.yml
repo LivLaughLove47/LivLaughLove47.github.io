@@ -10,7 +10,7 @@ project:
     - background.jpg
 
 website:
-  title: "LIV ROSENTHAL'S WEBSITE!"
+  title: "Liv Rosenthal's Website"
   navbar:
     right: 
       - text: "Data Viz"
