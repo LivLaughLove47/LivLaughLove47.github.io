@@ -152,5 +152,75 @@
     "title": "Candy Data Analysis",
     "section": "Difference in Mean Win Percentage",
     "text": "Difference in Mean Win Percentage\n\n\nShow Code\nobserved_diff &lt;- candy |&gt;\n  summarize(\n    diff = mean(winpercent[chocolate == \"Yes\"]) -\n           mean(winpercent[chocolate == \"No\"])\n  ) |&gt;\n  pull(diff)\n\nobserved_diff\n\n\n[1] 18.77927\n\n\n\nPermutation Simulation\nTo test the null hypothesis, I wrote a function called shuffle_test(). This function randomly shuffles the win percentages while keeping the chocolate Yes/No labels the same. It then calculates the average shuffled win percentage for both groups and returns the difference between their means. By shuffling the percentages, I am simulating what the difference could look like if there were no association between chocolate content and win percentage.\n\n\nShow Code\nshuffle_test &lt;- function() {\n\n  shuffled &lt;- candy |&gt;\n    mutate(shuffled_percent = sample(winpercent,\n                                     size = 85,\n                                     replace = FALSE))\n\n  diff &lt;- shuffled |&gt;\n    summarize(\n      diff = mean(shuffled_percent[chocolate == \"Yes\"]) -\n             mean(shuffled_percent[chocolate == \"No\"])\n    ) |&gt;\n    pull(diff)\n\n  return(diff)\n}\n\n\nI then used map_dbl() to run my function 5,000 times. I chose map_dbl() because my function returns one numerical value each time, which is the difference in means from one shuffle. I stored the results in a tibble so I could visualize the distribution of simulated differences.\n\n\nShow Code\nset.seed(123)\n\nsimulations &lt;- tibble(\n  diff = map_dbl(1:5000, ~ shuffle_test())\n)\n\nhead(simulations)\n\n\n# A tibble: 6 × 1\n   diff\n  &lt;dbl&gt;\n1 -6.67\n2  7.00\n3  1.11\n4  3.51\n5  2.62\n6  6.98\n\n\n\n\nNull Distribution of Candy Popularity\nI made a histogram to visualize the 5,000 simulated differences in mean win percentage. The purple bars show the differences that occurred under the null hypothesis, and the pink line represents the observed difference from the original data. The simulated differences should be centered around zero because the null hypothesis assumes that chocolate content and win percentage are unrelated.\n\n\nShow Code\nsimulations |&gt;\n  ggplot(aes(x = diff)) +\n  geom_histogram(\n    bins = 30,\n    fill = \"#084F8C\",\n    color = \"white\"\n  ) +\n  geom_vline(\n    xintercept = observed_diff,\n    color = \"#F266C1\",\n    linewidth = 1\n  ) +\n  labs(\n    title = \"Null Distribution of Candy Win Percentages\",\n    subtitle = \"5,000 Permutations Under the Null Hypothesis\",\n    x = \"Difference in Mean Win Percentage (Yes - No)\",\n    y = \"Number of Simulations\",\n    caption = \"Pink line represents the observed difference\"\n  ) +\n  theme_minimal() +\n  theme(text = element_text(family = \"fraunces\"))+ \n  theme(\n    text = element_text(size = 14, color = \"#084F8C\"))\n\n\n\n\n\n\n\n\n\n\n\nP-Value and Results\nTo calculate the p-value, I found the proportion of simulated differences that were greater than or equal to the observed difference. Because my alternative hypothesis is that chocolate candies perform better, I used a right-tailed test. None of my 5,000 simulations produced a difference as large as the observed difference, giving me a simulated p-value of zero. This does not mean the true p-value is exactly zero, but it suggests that the observed difference is extremely unlikely under the null hypothesis.\n\n\nShow Code\np_value &lt;- simulations |&gt;\n  summarize(p = mean(diff &gt;= observed_diff)) |&gt;\n  pull(p)\n\np_value\n\n\n[1] 0\n\n\n\n\nConclusion\nFor this project, I investigated whether chocolate candies have higher average win percentages than non-chocolate candies. I wrote a function to randomly shuffle win percentages and used map_dbl() to repeat the simulation 5,000 times. My observed difference was approximately 18.8 percentage points, and none of my simulations produced a difference as large as the original, giving a simulated p-value of zero (which I report as p &lt; 0.0002). This provides strong evidence of an association between chocolate content and win percentage among these 85 candies, although the data do not establish causation or necessarily represent the preferences of all candy consumers.\n\n\nAbout the Data\nFor this project, I used the Halloween Candy Power Ranking dataset from FiveThirtyEight. The original data came from an online survey in which participants chose their preferred candy in head-to-head matchups. The dataset includes 85 candies and information about their ingredients, characteristics, and win percentages.\nSource: FiveThirtyEight Candy Power Ranking Dataset\nOriginal data: Walt Hickey, The Ultimate Halloween Candy Power Ranking, FiveThirtyEight (2017)."
+  },
+  {
+    "objectID": "presentation.html#my-website",
+    "href": "presentation.html#my-website",
+    "title": "Liv Laugh Love Data Science",
+    "section": "My Website",
+    "text": "My Website"
+  },
+  {
+    "objectID": "presentation.html#candy-data-analysis",
+    "href": "presentation.html#candy-data-analysis",
+    "title": "Liv Laugh Love Data Science",
+    "section": "Candy Data Analysis",
+    "text": "Candy Data Analysis\nWhat makes a candy popular?\nFiveThirtyEight Candy Power Ranking dataset to investigate whether certain ingredients make candy more popular."
+  },
+  {
+    "objectID": "presentation.html#research-question",
+    "href": "presentation.html#research-question",
+    "title": "Liv Laugh Love Data Science",
+    "section": "Research Question",
+    "text": "Research Question\nIs candy with chocolate more popular?\n\n\n# A tibble: 6 × 2\n  chocolate winpercent\n  &lt;chr&gt;          &lt;dbl&gt;\n1 Yes             67.0\n2 Yes             67.6\n3 No              32.3\n4 No              46.1\n5 No              52.3\n6 Yes             50.3"
+  },
+  {
+    "objectID": "presentation.html#hypotheses",
+    "href": "presentation.html#hypotheses",
+    "title": "Liv Laugh Love Data Science",
+    "section": "Hypotheses",
+    "text": "Hypotheses\nNull Hypothesis:\nThere is no difference in popularity between candies with and without chocolate.\nAlternative Hypothesis: Candies with chocolate are more popular than those without chocolate."
+  },
+  {
+    "objectID": "presentation.html#win-diffrerence",
+    "href": "presentation.html#win-diffrerence",
+    "title": "Liv Laugh Love Data Science",
+    "section": "Win Diffrerence",
+    "text": "Win Diffrerence\nObserved Mean Win\n\n\n# A tibble: 2 × 2\n  chocolate mean_win\n  &lt;chr&gt;        &lt;dbl&gt;\n1 No            42.1\n2 Yes           60.9\n\n\nObserved difference in mean win percentages\n\n\n[1] 18.77927"
+  },
+  {
+    "objectID": "presentation.html#original-win-results",
+    "href": "presentation.html#original-win-results",
+    "title": "Liv Laugh Love Data Science",
+    "section": "Original Win Results",
+    "text": "Original Win Results"
+  },
+  {
+    "objectID": "presentation.html#simulate",
+    "href": "presentation.html#simulate",
+    "title": "Liv Laugh Love Data Science",
+    "section": "Simulate",
+    "text": "Simulate\nSample of Simulated Differences I repeated the shuffle test 5,000 times using map_dbl()\n\nset.seed(123)\n\nsimulations &lt;- tibble(\n  diff = map_dbl(1:5000, ~ shuffle_test())\n)\n\nhead(simulations)\n\n# A tibble: 6 × 1\n   diff\n  &lt;dbl&gt;\n1 -6.67\n2  7.00\n3  1.11\n4  3.51\n5  2.62\n6  6.98"
+  },
+  {
+    "objectID": "presentation.html#permutation-test",
+    "href": "presentation.html#permutation-test",
+    "title": "Liv Laugh Love Data Science",
+    "section": "Permutation Test",
+    "text": "Permutation Test\n\n\n\n\n\n\n\n\n\nThe pink line represents the observed difference."
+  },
+  {
+    "objectID": "presentation.html#shuffle-function",
+    "href": "presentation.html#shuffle-function",
+    "title": "Liv Laugh Love Data Science",
+    "section": "Shuffle Function",
+    "text": "Shuffle Function\n\nshuffle_test &lt;- function() {\n\n  shuffled &lt;- candy |&gt;\n    mutate(shuffled_percent = sample(winpercent,\n                                     size = 85,\n                                     replace = FALSE))\n\n  diff &lt;- shuffled |&gt;\n    summarize(\n      diff = mean(shuffled_percent[chocolate == \"Yes\"]) -\n             mean(shuffled_percent[chocolate == \"No\"])\n    ) |&gt;\n    pull(diff)\n\n  return(diff)\n}"
+  },
+  {
+    "objectID": "presentation.html#p-value",
+    "href": "presentation.html#p-value",
+    "title": "Liv Laugh Love Data Science",
+    "section": "P-Value",
+    "text": "P-Value"
   }
 ]

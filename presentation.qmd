@@ -1,0 +1,177 @@
+---
+title: "Liv Laugh Love Data Science"
+author: "Olivia Rosenthal"
+subtitle: "December 2026"
+format:
+  revealjs:
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    embed-resources: true
+    auto-stretch: false
+    fig-width: 8
+    fig-height: 4.5
+    fig-align: center
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| echo: false
+library(tidyverse)
+library(showtext)
+library(showtext)
+
+font_add_google("Fraunces", "fraunces")
+showtext_auto()
+```
+
+## My Website
+
+```{=html}
+<iframe
+  src="https://livlaughlove47.github.io/"
+  data-external="1"
+  style="width: 100%; height: 550px; border: none; border-radius: 20px;">
+</iframe>
+```
+
+## Candy Data Analysis
+
+**What makes a candy popular?**
+
+FiveThirtyEight Candy
+Power Ranking dataset to investigate whether certain
+ingredients make candy more popular.
+
+## Research Question
+
+**Is candy with chocolate more popular?**
+
+```{r}
+candy <- read_csv(
+  "https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv"
+)
+
+candy <- candy |>
+  mutate(chocolate = if_else(chocolate == 1, "Yes", "No"))
+
+candy |>
+  select(chocolate, winpercent) |>
+  head()
+```
+
+## Hypotheses
+**Null Hypothesis:** 
+
+There is no difference in popularity between candies with and without chocolate.
+
+**Alternative Hypothesis:** Candies with chocolate are more popular than those without chocolate.
+
+## Original Win Results
+```{r}
+candy |>
+  ggplot(aes(x = chocolate, y = winpercent)) +
+  geom_boxplot(fill = "#084F8C", alpha = 0.7) +
+  labs(
+    title = "Chocolate Candy Performance",
+    x = "Contains Chocolate",
+    y = "Win Percentage"
+  ) +
+  theme_minimal() +
+  theme( text = element_text(family = "fraunces")) +
+  theme(
+    text = element_text(size = 14, color = "#084F8C")
+  )
+```
+
+## Win Diffrerence
+**Observed Mean Win**
+```{r}
+candy |>
+  group_by(chocolate) |>
+  summarize(mean_win = mean(winpercent))
+```
+
+
+**Observed difference in mean win percentages**
+```{r}
+observed_diff <- candy |>
+  summarize(
+    diff = mean(winpercent[chocolate == "Yes"]) -
+           mean(winpercent[chocolate == "No"])
+  ) |>
+  pull(diff)
+
+observed_diff
+```
+
+## Shuffle Function
+
+
+```{r}
+#| echo: true
+
+shuffle_test <- function() {
+
+  shuffled <- candy |>
+    mutate(shuffled_percent = sample(winpercent,
+                                     size = 85,
+                                     replace = FALSE))
+
+  diff <- shuffled |>
+    summarize(
+      diff = mean(shuffled_percent[chocolate == "Yes"]) -
+             mean(shuffled_percent[chocolate == "No"])
+    ) |>
+    pull(diff)
+
+  return(diff)
+}
+```
+
+## Simulate
+
+**Sample of Simulated Differences**
+I repeated the shuffle test 5,000 times using map_dbl()
+```{r}
+#| echo: true
+set.seed(123)
+
+simulations <- tibble(
+  diff = map_dbl(1:5000, ~ shuffle_test())
+)
+
+head(simulations)
+```
+
+## Permutation Test
+
+```{r}
+#| out-width: "85%"
+#| fig-align: center
+
+ggplot(simulations, aes(x = diff)) +
+  geom_histogram(bins = 30, fill = "#084F8C",
+                 color = "white") +
+  geom_vline(xintercept = observed_diff,
+             color = "#F266C1", linewidth = 1) +
+  labs(
+    x = "Difference in Mean Win Percentage",
+    y = "Number of Simulations"
+  ) +
+  theme_minimal() +
+  theme(
+    text = element_text(
+      family = "fraunces",
+      size = 14,
+      color = "#084F8C"
+    )
+  )
+```
+
+The pink line represents the observed difference.
+
+## P-Value

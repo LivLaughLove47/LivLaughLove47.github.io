@@ -27,6 +27,8 @@ website:
             href: DataEthics.qmd
           - text: "Traffic Stop Analysis"
             href: TrafficStop.qmd
+          - text: "Presentation"
+            href: presentation.qmd
 
 
     
